@@ -1,7 +1,7 @@
 ---
 /**
- * Stable public URL for remote support. Points at the generic ScreenConnect
- * join page. Create a new session code in ScreenConnect for each client.
+ * Stable public URL for remote support. Clients enter a ScreenConnect session
+ * code on bbncs.com, then the helper launches from ScreenConnect.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
@@ -18,7 +18,7 @@ import { business } from "../data/site";
     <PageHero
       eyebrow={`${business.shortName} · Remote support`}
       title="Start a remote session"
-      lead="This page is on bbncs.com. Your technician will give you a session code from our support console. Enter that code on the next screen."
+      lead="This page is on bbncs.com. Enter the session code your technician gives you — you do not need to visit the ScreenConnect site first."
       fullWidthLead
     />
 
@@ -26,30 +26,44 @@ import { business } from "../data/site";
       <div class="section-inner remote-page-inner">
         <div class="remote-page-card">
           <ol class="remote-steps">
+            <li>Enter the code your BBNCS technician gives you in the box below.</li>
             <li>
-              Click <strong>Start remote session</strong>, then enter the code your BBNCS technician
-              gives you.
-            </li>
-            <li>
-              Run the helper if your browser downloads it, and click <strong>Run</strong> if Windows
-              asks. Stay on the line — a technician will join from our console.
+              Click <strong>Start remote session</strong>, then run the helper if your browser
+              downloads it. Click <strong>Run</strong> if Windows asks. Stay on the line — a
+              technician will join from our console.
             </li>
           </ol>
 
-          <p class="remote-actions">
-            <a
-              class="btn btn-primary remote-btn"
-              href={business.screenConnectGuestUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-analytics-event="remote_support_start"
-            >
-              Start remote session
-            </a>
-          </p>
+          <form
+            class="remote-join-form"
+            id="remote-join-form"
+            action={business.screenConnectGuestUrl}
+            method="get"
+          >
+            <label for="remote-session-code">Session code</label>
+            <div class="remote-join-row">
+              <input
+                id="remote-session-code"
+                name="Code"
+                type="text"
+                required
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Enter the code from your technician"
+              />
+              <button
+                class="btn btn-primary remote-btn"
+                type="submit"
+                data-analytics-event="remote_support_start"
+              >
+                Start remote session
+              </button>
+            </div>
+          </form>
 
           <p class="remote-footnote">
-            You can close the helper at any time to end the session. Trouble downloading? Call{" "}
+            You can close the helper at any time to end the session. Trouble starting? Call{" "}
             <a href={`tel:${business.phoneTel}`} data-analytics-event="phone_click">{business.phone}</a>.
           </p>
         </div>
@@ -57,6 +71,45 @@ import { business } from "../data/site";
     </section>
   </div>
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById("remote-join-form");
+    var input = document.getElementById("remote-session-code");
+    if (!form || !input) return;
+
+    var guid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    function joinParams(raw) {
+      var value = String(raw || "").trim();
+      if (!value) return null;
+
+      try {
+        var parsed = new URL(value);
+        var session = parsed.searchParams.get("Session");
+        var code = parsed.searchParams.get("Code");
+        if (session) return { Session: session };
+        if (code) return { Code: code };
+      } catch (e) {}
+
+      if (guid.test(value)) return { Session: value };
+      return { Code: value };
+    }
+
+    form.addEventListener("submit", function (event) {
+      var params = joinParams(input.value);
+      if (!params) return;
+
+      event.preventDefault();
+      var url = new URL(form.getAttribute("action") || form.action, window.location.href);
+      Object.keys(params).forEach(function (key) {
+        url.searchParams.set(key, params[key]);
+      });
+      window.location.assign(url.toString());
+    });
+  })();
+</script>
 
 <style>
   .remote-page-inner {
@@ -67,8 +120,8 @@ import { business } from "../data/site";
   .remote-page-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
     padding: 1.75rem 1.5rem;
+    border-radius: 12px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
   }
 
@@ -83,8 +136,40 @@ import { business } from "../data/site";
     margin-top: 0.75rem;
   }
 
-  .remote-actions {
+  .remote-join-form {
     margin: 0 0 1.25rem;
+  }
+
+  .remote-join-form label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+    color: var(--slate);
+  }
+
+  .remote-join-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: stretch;
+  }
+
+  .remote-join-row input {
+    flex: 1 1 14rem;
+    min-width: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--navy);
+    background: var(--surface);
+  }
+
+  .remote-join-row input:focus {
+    outline: 2px solid var(--blue-soft);
+    border-color: var(--blue);
   }
 
   .remote-btn {

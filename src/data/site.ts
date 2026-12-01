@@ -43,7 +43,7 @@ export const business = {
     address: "27780 Jefferson Ave, Suite G, Temecula, CA 92590",
     phone: "951-506-4755",
   },
-  /** Generic ScreenConnect join page. Create a new session code in ScreenConnect for each client. */
+  /** ScreenConnect instance. Clients enter the join code on /remote/; this URL launches the helper. */
   screenConnectGuestUrl: "https://cmd-bbncs.screenconnect.com/",
 } as const;
 
