@@ -1,7 +1,7 @@
 ---
 /**
- * Stable public URL for remote support. Update business.screenConnectGuestUrl
- * in src/data/site.ts if that session is recreated.
+ * Stable public URL for remote support. Points at the generic ScreenConnect
+ * join page. Create a new session code in ScreenConnect for each client.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
@@ -10,7 +10,7 @@ import { business } from "../data/site";
 
 <BaseLayout
   title="Start a remote session"
-  description="Start a BBNCS remote support session. You'll download a ScreenConnect helper so a technician can join this computer."
+  description="Start a BBNCS remote support session. Enter the session code your technician gives you, then run the ScreenConnect helper."
   current="it-support"
   noindex
 >
@@ -18,7 +18,7 @@ import { business } from "../data/site";
     <PageHero
       eyebrow={`${business.shortName} · Remote support`}
       title="Start a remote session"
-      lead="This page is on bbncs.com. The next step opens ScreenConnect so a BBNCS technician can help with this computer."
+      lead="This page is on bbncs.com. Your technician will give you a session code from our support console. Enter that code on the next screen."
       fullWidthLead
     />
 
@@ -27,12 +27,12 @@ import { business } from "../data/site";
         <div class="remote-page-card">
           <ol class="remote-steps">
             <li>
-              Click <strong>Start remote session</strong>. Your browser will download a small helper
-              app.
+              Click <strong>Start remote session</strong>, then enter the code your BBNCS technician
+              gives you.
             </li>
             <li>
-              Open the download and click <strong>Run</strong> if Windows asks. Stay on the line — a
-              technician will join from our console.
+              Run the helper if your browser downloads it, and click <strong>Run</strong> if Windows
+              asks. Stay on the line — a technician will join from our console.
             </li>
           </ol>
 
