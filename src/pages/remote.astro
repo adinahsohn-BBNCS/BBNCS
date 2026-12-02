@@ -1,7 +1,7 @@
 ---
 /**
  * Stable public URL for remote support. Clients enter a ScreenConnect session
- * code on bbncs.com, then the helper launches from ScreenConnect.
+ * code on bbncs.com. /remote-join.php downloads the helper into Downloads.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
@@ -18,7 +18,7 @@ import { business } from "../data/site";
     <PageHero
       eyebrow={`${business.shortName} · Remote support`}
       title="Start a remote session"
-      lead="This page is on bbncs.com. Enter the session code your technician gives you — you do not need to visit the ScreenConnect site first."
+      lead="This page is on bbncs.com. Enter the session code your technician gives you — you do not need to open ScreenConnect yourself."
       fullWidthLead
     />
 
@@ -28,18 +28,13 @@ import { business } from "../data/site";
           <ol class="remote-steps">
             <li>Enter the code your BBNCS technician gives you in the box below.</li>
             <li>
-              Click <strong>Start remote session</strong>, then run the helper if your browser
-              downloads it. Click <strong>Run</strong> if Windows asks. Stay on the line — a
-              technician will join from our console.
+              Click <strong>Start remote session</strong>. Your browser will save a helper file to
+              Downloads. Open that file, and click <strong>Run</strong> if Windows asks. Stay on the
+              line — a technician will join from our console.
             </li>
           </ol>
 
-          <form
-            class="remote-join-form"
-            id="remote-join-form"
-            action={business.screenConnectGuestUrl}
-            method="get"
-          >
+          <form class="remote-join-form" id="remote-join-form" action="/remote-join.php" method="post">
             <label for="remote-session-code">Session code</label>
             <div class="remote-join-row">
               <input
@@ -60,6 +55,7 @@ import { business } from "../data/site";
                 Start remote session
               </button>
             </div>
+            <p class="remote-join-error" id="remote-join-error" hidden role="alert"></p>
           </form>
 
           <p class="remote-footnote">
@@ -76,37 +72,28 @@ import { business } from "../data/site";
   (function () {
     var form = document.getElementById("remote-join-form");
     var input = document.getElementById("remote-session-code");
+    var errorEl = document.getElementById("remote-join-error");
     if (!form || !input) return;
 
-    var guid =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-    function joinParams(raw) {
-      var value = String(raw || "").trim();
-      if (!value) return null;
-
-      try {
-        var parsed = new URL(value);
-        var session = parsed.searchParams.get("Session");
-        var code = parsed.searchParams.get("Code");
-        if (session) return { Session: session };
-        if (code) return { Code: code };
-      } catch (e) {}
-
-      if (guid.test(value)) return { Session: value };
-      return { Code: value };
+    var messages = {
+      missing: "Enter the session code from your technician.",
+      invalid: "That code does not look right. Use the code your technician gave you.",
+      notfound:
+        "That session is not active yet. Confirm the code with your technician, then try again.",
+    };
+    var errorCode = new URLSearchParams(window.location.search).get("error");
+    if (errorEl && errorCode && messages[errorCode]) {
+      errorEl.hidden = false;
+      errorEl.textContent = messages[errorCode];
     }
 
-    form.addEventListener("submit", function (event) {
-      var params = joinParams(input.value);
-      if (!params) return;
-
-      event.preventDefault();
-      var url = new URL(form.getAttribute("action") || form.action, window.location.href);
-      Object.keys(params).forEach(function (key) {
-        url.searchParams.set(key, params[key]);
-      });
-      window.location.assign(url.toString());
+    form.addEventListener("submit", function () {
+      var value = String(input.value || "").trim();
+      try {
+        var parsed = new URL(value);
+        value = parsed.searchParams.get("Session") || parsed.searchParams.get("Code") || value;
+      } catch (e) {}
+      input.value = value;
     });
   })();
 </script>
@@ -174,6 +161,12 @@ import { business } from "../data/site";
 
   .remote-btn {
     width: 100%;
+  }
+
+  .remote-join-error {
+    margin: 0.65rem 0 0;
+    color: #9b1c1c;
+    font-size: 0.9rem;
   }
 
   .remote-footnote {
